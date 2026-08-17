@@ -1,0 +1,39 @@
+# ============================================================
+# MT QUALITY SCORER - Colab, free, no API keys
+# Scores machine-translated text against a reference translation
+# using BLEU and chrF (industry-standard MT quality metrics).
+# ============================================================
+
+# --- Cell 1: install ---
+!pip install -q sacrebleu
+
+# --- Cell 2: your data ---
+# Replace with real MT output + reference (human) translations.
+# One string per segment - lists must be the same length and order.
+mt_output = [
+    "The device must be checked before each use.",
+    "Do not use if damage is visible on the housing.",
+    "Store in a dry place away from direct sunlight.",
+]
+
+reference = [
+    "The device must be inspected before every use.",
+    "Do not use if the housing shows visible damage.",
+    "Store in a dry place, away from direct sunlight.",
+]
+
+# --- Cell 3: score overall + per-segment ---
+import sacrebleu
+
+bleu = sacrebleu.corpus_bleu(mt_output, [reference])
+chrf = sacrebleu.corpus_chrf(mt_output, [reference])
+
+print(f"Corpus BLEU:  {bleu.score:.2f}")
+print(f"Corpus chrF:  {chrf.score:.2f}")
+print()
+
+print("Per-segment chrF (lower = worse, flag anything under ~50):")
+for i, (mt, ref) in enumerate(zip(mt_output, reference)):
+    seg_score = sacrebleu.sentence_chrf(mt, [ref]).score
+    flag = "  <-- REVIEW" if seg_score < 50 else ""
+    print(f"[{i}] {seg_score:5.1f}  {mt}{flag}")
